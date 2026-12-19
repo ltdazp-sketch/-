@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Toin — Loja</title>
+<meta name="claude:search" content="Loja online chamada Toin com fundo preto. Mostra vários produtos digitais (CC Gold, CC Bronze, CC Prata, Telegram VIP, NU Gold, Pack Templates, Curso Express, Assinatura Premium) com preço, descrição, carrinho e chave de acesso gerada ao adicionar. Após gerar o pagamento via PIX e pagar, o cliente fala com o suporte pelo WhatsApp para receber o produto. Parecido com uma loja de planos digitais.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#000;--card:#0e0e0e;--line:#262626;--tx:#f2f2f2;--mut:#8a8a8a;--acc:#e8c14a;--ok:#3ddc84}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);background:#000;z-index:5}
+.logo{font-size:28px;font-weight:900;letter-spacing:2px}.logo span{color:var(--acc)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+.cartbtn{background:#161616;color:var(--tx);padding:10px 14px;border:1px solid var(--line)}
+.cartbtn b{background:var(--acc);color:#000;border-radius:99px;padding:1px 8px;margin-left:6px}
+main{max-width:760px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:clamp(26px,6vw,40px);margin:10px 0 6px}
+.sub{color:var(--mut);margin:0 0 26px}
+.grid{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:row;align-items:center;gap:14px}
+.info{flex:1;min-width:0}
+.desc{margin:6px 0 0;color:var(--mut);font-size:13px;line-height:1.4}
+.card h2{margin:2px 0 0;font-size:18px}
+.price{font-size:18px;font-weight:800;white-space:nowrap}
+.tag{font-size:12px;letter-spacing:1px;color:var(--mut);text-transform:uppercase}
+.gold h2{color:#e8c14a}.bronze h2{color:#cd8a52}.prata h2{color:#c9d1d9}
+.add{background:var(--acc);color:#000;padding:10px 14px;font-weight:700;white-space:nowrap}
+.add:disabled{background:#2a2a2a;color:var(--mut);cursor:default}
+.panel{position:fixed;inset:0 0 0 auto;width:min(420px,100%);background:#0a0a0a;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s;z-index:10;display:flex;flex-direction:column;padding:20px;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.panel.open{transform:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.key{font-family:ui-monospace,Menlo,monospace;background:#151515;border-radius:8px;padding:8px 10px;margin-top:8px;word-break:break-all;font-size:14px}
+.locked{filter:blur(5px);user-select:none}
+.ok{color:var(--ok)}
+.mut{color:var(--mut);font-size:13px}
+.x{background:none;color:var(--mut);font-size:20px}
+.pay{background:var(--ok);color:#000;padding:14px;font-weight:800;width:100%;margin-top:10px}
+a.pay{display:block;text-align:center;text-decoration:none;border-radius:10px}
+.ghost{background:#1b1b1b;color:var(--tx);padding:12px;width:100%;margin-top:8px;border:1px solid var(--line)}
+.pix{word-break:break-all;background:#151515;border-radius:10px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.shade{position:fixed;inset:0;background:#000a;z-index:9;display:none}.shade.open{display:block}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">Toin</div>
+  <div style="display:flex;gap:8px"><a class="cartbtn" href="https://wa.me/558596775156" target="_blank" rel="noopener" style="text-decoration:none">Suporte</a><button class="cartbtn" id="openCart">Carrinho<b id="count">0</b></button></div>
+</header>
+
+<main>
+  <h1>Escolha seu plano</h1>
+  <p class="sub">Adicione ao carrinho e sua chave é gerada na hora. Depois de pagar, o suporte entrega o seu produto.</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div class="shade" id="shade"></div>
+<aside class="panel" id="panel">
+  <div class="row"><h2 style="margin:0">Seu carrinho</h2><button class="x" id="closeCart">×</button></div>
+  <div id="cartBody"></div>
+</aside>
+
+<script>
+// DEMO: no site real, a chave e a confirmação de pagamento devem vir de um servidor/gateway (ex.: PIX).
+var PRODUCTS=[
+  {id:'gold',name:'CC Gold',price:45,cls:'gold',tag:'Premium',desc:'A experiência completa, com tudo liberado no mais alto nível. Para quem quer o melhor sem abrir mão de nada.'},
+  {id:'bronze',name:'CC Bronze',price:39.90,cls:'bronze',tag:'Intermediário',desc:'Um equilíbrio perfeito entre custo e benefício, com recursos essenciais para o dia a dia.'},
+  {id:'prata',name:'CC Prata',price:30,cls:'prata',tag:'Essencial',desc:'A porta de entrada ideal: simples, direto e com tudo que você precisa para começar.'},
+  {id:'telegram',name:'Telegram VIP',price:19.90,cls:'prata',tag:'Acesso',desc:'Acesso exclusivo a um grupo fechado, com conteúdo selecionado e atualizações em primeira mão.'},
+  {id:'nugold',name:'NU Gold',price:30.90,cls:'gold',tag:'Premium',desc:'Uma versão especial e refinada, pensada para quem busca qualidade com um toque a mais de sofisticação.'},
+  {id:'templates',name:'Pack Templates',price:15,cls:'prata',tag:'Digital',desc:'Um conjunto de modelos prontos para usar, que economizam tempo e elevam o nível dos seus projetos.'},
+  {id:'site_basico',name:'Site Básico',price:19.90,cls:'prata',tag:'Site',desc:'Uma página simples e funcional, ideal para quem quer começar a aparecer online sem complicação.'},
+  {id:'site_medio',name:'Site Intermediário',price:24.90,cls:'bronze',tag:'Site',desc:'Um site mais completo, com mais seções e recursos para apresentar bem o seu negócio.'},
+  {id:'site_completo',name:'Site Completo',price:39.90,cls:'gold',tag:'Site',desc:'A solução mais robusta, com tudo que o cliente precisa para ter presença profissional online.'},
+  {id:'premium',name:'Assinatura Premium',price:49.90,cls:'gold',tag:'Mensal',desc:'Benefícios renovados todo mês, com acesso contínuo ao que há de melhor na Toin.'}
+];
+var PIX_KEY='ltdazp@gmail.com';
+var cart=[],state='cart',pixCode='',paid=false;
+var $=function(i){return document.getElementById(i)};
+function brl(v){return 'R$ '+v.toFixed(2).replace('.',',')}
+var WA='558596775156';
+function waLink(){
+  var t=cart.reduce(function(s,c){return s+c.price},0);
+  var m='Olá! Fiz o pagamento de '+brl(t)+' na Toin.\nPedido:\n'+cart.map(function(c){return c.name+' - chave '+c.key}).join('\n');
+  return 'https://wa.me/'+WA+'?text='+encodeURIComponent(m);
+}
+function genKey(){
+  var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',g=function(){var s='';for(var i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
+  return 'TOIN-'+g()+'-'+g()+'-'+g();
+}
+function renderGrid(){
+  $('grid').innerHTML=PRODUCTS.map(function(p){
+    var inCart=cart.some(function(c){return c.id===p.id});
+    return '<div class="card '+p.cls+'"><div class="info"><div class="tag">'+p.tag+'</div><h2>'+p.name+'</h2><p class="desc">'+p.desc+'</p></div><div class="price">'+brl(p.price)+'</div>'+
+    '<button class="add" data-id="'+p.id+'" '+(inCart||paid?'disabled':'')+'>'+(inCart?'No carrinho':'Adicionar')+'</button></div>';
+  }).join('');
+}
+function renderCart(){
+  $('count').textContent=cart.length;
+  var b=$('cartBody');
+  if(!cart.length){b.innerHTML='<p class="mut">Seu carrinho está vazio.</p>';return}
+  var total=cart.reduce(function(s,c){return s+c.price},0);
+  var html=cart.map(function(c,i){
+    return '<div class="item"><div class="row"><b>'+c.name+'</b><span>'+brl(c.price)+(paid?'':' <button class="x" data-rm="'+i+'">×</button>')+'</span></div>'+
+    '<div class="mut">Chave '+(paid?'<span class="ok">liberada</span>':'reservada (bloqueada até o pagamento)')+'</div>'+
+    '<div class="key '+(paid?'':'locked')+'">'+c.key+'</div></div>';
+  }).join('');
+  html+='<div class="row" style="margin-top:14px"><b>Total</b><b>'+brl(total)+'</b></div>';
+  if(paid){
+    html+='<p class="ok"><b>Pagamento confirmado!</b> Seu acesso está liberado.</p><button class="ghost" id="newBuy">Nova compra</button>';
+  }else if(state==='cart'){
+    html+='<button class="pay" id="gen">Gerar pagamento</button>';
+  }else{
+    html+='<p class="mut" style="margin-top:16px">Pague <b>'+brl(total)+'</b> via PIX usando a chave (e-mail) abaixo:</p><div class="pix">'+pixCode+'</div>'+
+    '<button class="ghost" id="copy">Copiar chave PIX</button>'+
+    '<a class="pay" href="'+waLink()+'" target="_blank" rel="noopener">Já paguei, receber produto no suporte</a>'+
+    '<p class="mut">Depois de pagar, envie o comprovante no WhatsApp do suporte (85 9677-5156) para receber seu produto.</p>'+
+    '<button class="ghost" id="back">Voltar</button>';
+  }
+  b.innerHTML=html;
+}
+function openCart(o){$('panel').classList.toggle('open',o);$('shade').classList.toggle('open',o)}
+$('grid').addEventListener('click',function(e){
+  var id=e.target.getAttribute('data-id');if(!id||paid)return;
+  var p=PRODUCTS.filter(function(x){return x.id===id})[0];
+  cart.push({id:p.id,name:p.name,price:p.price,key:genKey()});
+  renderGrid();renderCart();openCart(true);
+});
+$('cartBody').addEventListener('click',function(e){
+  var t=e.target;
+  if(t.hasAttribute('data-rm')){cart.splice(+t.getAttribute('data-rm'),1);renderGrid();renderCart()}
+  if(t.id==='gen'){
+    var total=cart.reduce(function(s,c){return s+c.price},0);
+    pixCode=PIX_KEY;
+    state='pay';renderCart();
+  }
+  if(t.id==='copy'){try{navigator.clipboard.writeText(pixCode);t.textContent='Copiado!'}catch(x){t.textContent='Copie manualmente'}}
+  if(t.id==='confirm'){paid=true;renderGrid();renderCart()}
+  if(t.id==='back'){state='cart';renderCart()}
+  if(t.id==='newBuy'){cart=[];paid=false;state='cart';renderGrid();renderCart()}
+});
+$('openCart').onclick=function(){openCart(true)};
+$('closeCart').onclick=$('shade').onclick=function(){openCart(false)};
+renderGrid();renderCart();
+</script>
+</body>
+</html>
